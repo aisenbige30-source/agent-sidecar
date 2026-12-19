@@ -1,8 +1,11 @@
-const scope = location.pathname.match(/^\/c\/([a-f0-9]{32})\/$/)?.[1]
+if (window === parent || !parent.tour) { location.replace('./'); throw Error('Open the tour first') }
+const demo = parent.tour
+const params = new URLSearchParams(location.search)
+const scope = params.get('chat')?.match(/^[a-f0-9]{32}$/)?.[0]
 if (!scope) throw Error('未绑定对话')
 let chatName = ''
 const short = scope.slice(0, 6).toUpperCase(),
-  base = location.origin + '/c/' + scope
+  base = scope
 document.title = '子智能体 · ' + short
 const $ = (s) => document.querySelector(s),
   feed = $('#feed'),
@@ -319,7 +322,9 @@ let state = history.state?.scope === scope ? { ...blank(), ...history.state } : 
   first = true
 if (/^#task=[a-f0-9-]{36}$/.test(location.hash)) {
   state.id = location.hash.slice(6)
-  history.replaceState(state, '', location.pathname)
+  if (params.get('mode') === 'edit') { state.open = [2]; state.anchor = 'step-2' }
+  if (params.get('mode') === 'test') state.follow = true
+  history.replaceState(state, '', location.pathname+location.search)
 }
 history.scrollRestoration = 'manual'
 function save() {
@@ -450,7 +455,7 @@ compose.onsubmit = async (e) => {
   sending = true
   composer(t)
   try {
-    const r = await fetch(base + (t.end ? '/resume/' : '/steer/') + t.id, {
+    const r = await demo.request(base + (t.end ? '/resume/' : '/steer/') + t.id, {
       method: 'POST',
       headers: { 'X-Agent-View': scope, 'Content-Type': 'text/plain' },
       body,
@@ -480,7 +485,7 @@ function chromeUI(t) {
   $('#network').hidden = online
   const title = t ? esc(t.title) : '子智能体'
   const hub =
-    '<a href="/conversations/?return" class="hub" title="所有外部智能体主对话" aria-label="全部主对话">' +
+    '<a href="./home.html?return" class="hub" title="所有外部智能体主对话" aria-label="全部主对话">' +
     icon('list') +
     '主对话</a>'
   const html =
@@ -1031,7 +1036,7 @@ document.onkeydown = (e) => {
 }
 $('#cancel').onclick = () => $('dialog').close()
 async function api(url, method = 'GET', headers = {}) {
-  const r = await fetch(base + url, {
+  const r = await demo.request(base + url, {
     method,
     redirect: 'error',
     cache: 'no-store',
@@ -1090,6 +1095,10 @@ async function update() {
     if (first) {
       first = false
       activate()
+      if (params.get('mode') === 'test' && !compose.hidden && !draft.value) {
+        draft.value = demo.example()
+        draft.dispatchEvent(new Event('input'))
+      }
     } else render()
     const t = activeTask()
     if (t && !t.end && $('#quiet'))

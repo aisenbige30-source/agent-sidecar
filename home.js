@@ -1,3 +1,5 @@
+if (window === parent || !parent.tour) { location.replace('./'); throw Error('Open the tour first') }
+const demo = parent.tour
 const $ = (s) => document.querySelector(s),
   q = $('#q'),
   rows = $('#rows')
@@ -26,10 +28,10 @@ let group = labels[stored.group] ? stored.group : 'all',
   sort = stored.sort || 'recent',
   online = false
 try {
-  fav = new Set(JSON.parse(localStorage.getItem('cc-favorites-v1') || '[]'))
+  fav = new Set(JSON.parse(demo.memory.getItem('cc-favorites-v1') || '[]'))
 } catch {}
 $('#children').checked = !!stored.children
-q.value = stored.query || ''
+q.value = stored.query ?? (location.search === '?start' ? 'checkout' : '')
 $('#sort').value = sort
 function save() {
   history.replaceState(
@@ -40,12 +42,12 @@ function save() {
 function saveBeforeLink() {
   save()
   try {
-    sessionStorage.setItem('cc-home-view', JSON.stringify(history.state))
+    demo.memory.setItem('cc-home-view', JSON.stringify(history.state))
   } catch {}
 }
 if (!stored.hub && new URLSearchParams(location.search).has('return')) {
   try {
-    const s = JSON.parse(sessionStorage.getItem('cc-home-view'))
+    const s = JSON.parse(demo.memory.getItem('cc-home-view'))
     if (s?.hub) {
       Object.assign(stored, s)
       $('#children').checked = !!s.children
@@ -55,7 +57,7 @@ if (!stored.hub && new URLSearchParams(location.search).has('return')) {
       $('#sort').value = sort
     }
   } catch {}
-  history.replaceState(stored, '', '/conversations/')
+  history.replaceState(stored, '', './home.html')
 }
 const friendly = (m) => ({ 'deepseek-v4-pro': 'DeepSeek Pro', 'deepseek-flash': 'DeepSeek Flash' })[m] || m
 const clean = (s) =>
@@ -88,7 +90,7 @@ function card(t) {
     sub = t.models.map(friendly).join(' · '),
     status = t.active ? `<span class="active">${t.active} 运行中</span>` : ''
   const project = t.projects.find((x) => clean(x).includes(clean(q.value))) || t.projects[0] || ''
-  return `<div class="entry"><a href="/c/${t.scope}/${t.hitId && clean(q.value) === hitQuery ? '#task=' + t.hitId : ''}" title="${esc(t.name)}"><span class="badge">${icon('chat')}</span>
+  return `<div class="entry"><a href="./panel.html?chat=${t.scope}${t.hitId && clean(q.value) === hitQuery ? '#task=' + t.hitId : ''}" title="${esc(t.name)}"><span class="badge">${icon('chat')}</span>
  <div class="flex"><div class="name">${t.child ? '子线程 · ' : ''}${mark(t.name.length > 48 ? t.name.slice(0, 48) + '…' : t.name)}</div>${t.hit && clean(q.value) === hitQuery ? '<div class="meta">命中任务 · ' + mark(t.hit) + '</div>' : ''}<div class="models">${mark(sub)}</div>
  <div class="meta"><span>${when(t.latest)}</span>· <span>${t.total} 个任务</span>${status}${t.alert ? '<span class="warn">' + t.alert + ' 需关注</span>' : ''}${!t.available ? '<span>仅简要记录</span>' : ''}${t.archived ? '<span>已归档</span>' : ''}</div>
  <div class="meta">${project ? mark(project) + ' · ' : ''}${t.scope.slice(0, 6).toUpperCase()}</div></div></a>
@@ -198,7 +200,7 @@ document.onclick = (e) => {
     if (fav.has(key)) fav.delete(key)
     else fav.add(key)
     try {
-      localStorage.setItem('cc-favorites-v1', JSON.stringify([...fav]))
+      demo.memory.setItem('cc-favorites-v1', JSON.stringify([...fav]))
     } catch {}
     draw()
   }
@@ -250,7 +252,7 @@ async function refresh() {
   let id = ++seq,
     query = q.value.trim().slice(0, 200)
   try {
-    const r = await fetch('./index', {
+    const r = await demo.request('./index', {
       headers: { 'X-Agent-View': 'directory-v1', 'X-Agent-Search': encodeURIComponent(query) },
       cache: 'no-store',
       redirect: 'error',
@@ -266,7 +268,7 @@ async function refresh() {
     if (seq !== id) return
     online = false
   }
-  $('#net').textContent = online ? '本机已连接' : '已断开 · 重连中'
+  $('#net').textContent = online ? '演示中' : '已断开 · 重连中'
   $('#net').className = online ? '' : 'off'
   draw()
   timer = setTimeout(refresh, document.hidden ? 15000 : items.some((t) => t.active) ? 1800 : 4200)

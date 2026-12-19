@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
   <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src data:; form-action 'none'; base-uri 'none'">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>子智能体</title>
@@ -1032,7 +1033,7 @@
     </div>
     <main id="view"><div class="body" id="feed">正在加载…</div></main>
     <form id="compose" hidden>
-      <textarea id="instruction" aria-label="给子代理发送指令" rows="2" maxlength="16000" required></textarea>
+      <textarea autocomplete="off" spellcheck="false" id="instruction" aria-label="给子代理发送指令" rows="2" maxlength="16000" required></textarea>
       <div class="row">
         <span class="fill" id="composeHint" role="status"></span>
         <button id="sendInstruction" type="submit">发送</button>

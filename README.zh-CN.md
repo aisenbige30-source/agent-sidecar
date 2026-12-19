@@ -10,6 +10,10 @@
 
 这是一个可以放在 Codex 旁边的本地网页看板。每个对话有独立链接，首页可以跨对话搜索。它只跟踪从本项目入口派发的任务，和 Codex 原生卡片分开显示。
 
+**[在线试用 ↗](https://aisenbige30-source.github.io/agent-sidecar/?lang=zh)** · [下载最新版](https://github.com/aisenbige30-source/agent-sidecar/releases/latest) · [配置指南](docs/SETUP.md) · [参与开发](https://github.com/aisenbige30-source/agent-sidecar/issues)
+
+在线演示无需安装、登录或填密钥。点「看改动」，再点「补测试」，试着给这次任务追加一句要求。任务是虚构的，输入只保留在当前页面。
+
 | 找到对话 | 查看任务 | 展开改动 |
 | --- | --- | --- |
 | [![主对话搜索](docs/images/conversations.png)](docs/images/conversations.png) | [![任务列表](docs/images/tasks.png)](docs/images/tasks.png) | [![执行步骤与追加指令](docs/images/timeline.png)](docs/images/timeline.png) |

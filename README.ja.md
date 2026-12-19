@@ -10,6 +10,10 @@
 
 Agent Sidecar は Codex の横に置いて使うローカルの Web 画面です。会話ごとに専用のリンクがあり、一覧から会話を横断して検索できます。表示対象はこのツールから起動したタスクです。Codex 標準の画面とは別に動作します。
 
+**[ブラウザーで試す ↗](https://aisenbige30-source.github.io/agent-sidecar/?lang=ja)** · [最新版をダウンロード](https://github.com/aisenbige30-source/agent-sidecar/releases/latest) · [設定ガイド](docs/SETUP.md) · [開発に参加](https://github.com/aisenbige30-source/agent-sidecar/issues)
+
+「差分を見る」から「テストを追加」へ進むと、追加指示を試せます。架空のタスクを使うため、インストールやログイン、API キーは不要です。入力内容はこのページ内にのみ保持されます。
+
 | 会話を検索 | タスクを確認 | 変更箇所を開く |
 | --- | --- | --- |
 | [![会話一覧](docs/images/conversations.png)](docs/images/conversations.png) | [![タスク一覧](docs/images/tasks.png)](docs/images/tasks.png) | [![編集内容と追加指示](docs/images/timeline.png)](docs/images/timeline.png) |

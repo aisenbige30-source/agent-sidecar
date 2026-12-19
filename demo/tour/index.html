@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self'; script-src 'self'; frame-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'"
+    />
+    <title>Agent Sidecar · Interactive tour</title>
+    <meta
+      name="description"
+      content="Find the chat. Inspect the edit. Steer a Pi task. Try the Agent Sidecar dashboard with sample data in your browser."
+    />
+    <meta property="og:title" content="Agent Sidecar · Which agent changed checkout?" />
+    <meta
+      property="og:description"
+      content="Try the Windows coding agent dashboard with fictional tasks. No install or API key."
+    />
+    <meta property="og:image" content="https://aisenbige30-source.github.io/agent-sidecar/cover.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="tour.css" />
+    <script defer src="sample.js"></script>
+    <script defer src="tour.js"></script>
+  </head>
+  <body>
+    <header>
+      <span class="brand"><img src="mark.svg" alt="" width="34" height="34" />Agent Sidecar</span>
+      <div id="languages" role="group" aria-label="Language">
+        <button data-lang="en" lang="en">EN</button>
+        <button data-lang="zh" lang="zh-CN">中文</button>
+        <button data-lang="ja" lang="ja">日本語</button>
+      </div>
+      <a class="repo" href="https://github.com/aisenbige30-source/agent-sidecar">GitHub ↗</a>
+    </header>
+    <main>
+      <section class="guide">
+        <p class="kicker" id="kicker"></p>
+        <h1 id="title"></h1>
+        <p class="lede" id="intro"></p>
+        <nav id="steps"></nav>
+        <p id="tip" aria-live="polite"></p>
+        <div class="actions">
+          <a
+            class="primary"
+            href="https://github.com/aisenbige30-source/agent-sidecar/releases/latest"
+            id="get"
+          ></a>
+          <a id="docs" href="https://github.com/aisenbige30-source/agent-sidecar"></a>
+        </div>
+      </section>
+      <section class="demo">
+        <div class="bar">
+          <span class="light"></span><b id="label"></b>
+          <button id="reset"></button>
+        </div>
+        <iframe id="screen" title="Agent Sidecar" referrerpolicy="no-referrer"></iframe>
+      </section>
+    </main>
+    <footer>
+      <span id="note"></span
+      ><a id="contribute" href="https://github.com/aisenbige30-source/agent-sidecar/issues"></a>
+    </footer>
+    <noscript
+      >This interactive tour needs JavaScript. Screenshots and installation instructions are available on
+      GitHub.</noscript
+    >
+  </body>
+</html>

@@ -28,5 +28,12 @@ Useful first contributions include keyboard navigation in the narrow view, trans
 | `events.cjs`, `collab.cjs` | Tool events, redaction, Pi RPC and writer coordination |
 | `vault.cjs`, `guard.cjs`, `Job.cs` | Protected storage, process lifetime and worker slots |
 | `demo/` | In-memory fixtures and browser checks |
+| `demo/tour/` | Public interactive tour, translations and static site build |
+
+## Preview the public tour
+
+Run `node demo/tour/build.cjs` with Node.js 24+ to create `dist/`. The build reads fictional tasks from the local demo on a temporary loopback port. The generated page uses its own in-memory data and never connects to a worker. Serve only `dist/` with a local static server. The live tour uses the root of the `gh-pages` branch.
+
+Run `node demo/tour/test.cjs` with the Playwright settings above. It checks search, the return path, the code diff, simulated follow-ups, reset and language switching. It blocks unexpected network requests. If you edit the panel, rerun both commands before updating the tour.
 
 Never submit live runs, credentials, account databases or personal conversation files. Contributions are distributed under the [MIT license](LICENSE).

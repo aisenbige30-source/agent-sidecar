@@ -9,7 +9,9 @@
 
 Agent Sidecar gives external coding agents a local browser panel alongside Codex. Each chat gets its own link. A searchable index brings you back to the right conversation even when you only remember a filename.
 
-[Try the demo](#try-the-demo) · [Connect a model](docs/SETUP.md) · [See the limits](SECURITY.md) · [Report a bug](https://github.com/aisenbige30-source/agent-sidecar/issues/new/choose)
+**[Try it in your browser ↗](https://aisenbige30-source.github.io/agent-sidecar/?lang=en)** · [Download](https://github.com/aisenbige30-source/agent-sidecar/releases/latest) · [Connect a model](docs/SETUP.md) · [See the limits](SECURITY.md) · [Report a bug](https://github.com/aisenbige30-source/agent-sidecar/issues/new/choose)
+
+The [interactive tour](https://aisenbige30-source.github.io/agent-sidecar/?lang=en) uses fictional tasks. Try **Inspect the edit**, then **Add a test**. Your input stays in this page. No installation, account or model key required.
 
 <table>
 <tr><th>Find the chat</th><th>Check the workers</th><th>Inspect a change</th></tr>
@@ -65,7 +67,7 @@ Up to three workers can run per installation. Writers sharing a Git root or non-
 
 ## Build with us
 
-A useful first contribution is a [small reproduction](CONTRIBUTING.md) or a translation of the UI. The demo runs without any provider. Windows integration tests use a loopback model stub.
+Help with the [English and Japanese control guide](https://github.com/aisenbige30-source/agent-sidecar/issues/1), the [keyboard regression test](https://github.com/aisenbige30-source/agent-sidecar/issues/2) or a [small reproduction](CONTRIBUTING.md). The demo runs without any provider. Windows integration tests use a loopback model stub.
 
 [Setup](docs/SETUP.md) · [Privacy and security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 

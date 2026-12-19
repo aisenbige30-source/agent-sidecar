@@ -1,0 +1,24 @@
+# Never commit local state, test outputs or credentials
+/runs/
+.records.dpapi*
+.env
+.env.*
+*.sqlite*
+*.db*
+*.ctx
+*.meta
+*.jsonl
+*.log
+*.pem
+*.key
+*.tmp
+*.zip
+*.bak
+.auth/
+node_modules/
+.vscode/
+.idea/
+coverage/
+dist/
+.DS_Store
+Thumbs.db

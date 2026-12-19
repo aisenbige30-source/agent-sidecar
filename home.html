@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>主对话 · 外部智能体</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #191919;
+        --tile: #252525;
+        --fg: #f2f2f2;
+        --soft: #a8a8a8;
+        --mute: #909090;
+        --line: #343434;
+        --hover: #303030;
+        --light: #3a3a3a;
+        --green: #81d4b0;
+      }
+      * {
+        box-sizing: border-box;
+        scrollbar-width: thin;
+        scrollbar-color: #444 transparent;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        font:
+          14px/1.55 'Segoe UI',
+          'Microsoft YaHei UI',
+          sans-serif;
+        color: var(--fg);
+        -webkit-font-smoothing: antialiased;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        padding: 0;
+        color: inherit;
+        background: none;
+        border: none;
+      }
+      button,
+      a,
+      select {
+        cursor: pointer;
+      }
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+      button {
+        border-radius: 8px;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      select:focus-visible {
+        outline: 2px solid #9ebee0;
+        outline-offset: 2px;
+      }
+      button:hover {
+        background: var(--hover);
+      }
+      main {
+        max-width: 740px;
+        margin: auto;
+        padding: 0 clamp(16px, 4.6vw, 32px) 40px;
+      }
+      header,
+      section .top,
+      .row,
+      nav,
+      .tile .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      header {
+        height: 50px;
+        color: var(--soft);
+        font-size: 13px;
+      }
+      header strong {
+        font-weight: 500;
+        color: #d6d6d6;
+      }
+      .end {
+        margin-left: auto;
+      }
+      #net {
+        font-size: 11px;
+        color: var(--soft);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      #net:before,
+      .dot {
+        content: '';
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+      #net.off:before {
+        background: #ff986e;
+      }
+      svg {
+        width: 18px;
+        height: 18px;
+        flex: none;
+        display: block;
+      }
+      .ic {
+        width: 28px;
+        height: 28px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        color: var(--soft);
+        flex: none;
+      }
+      .ic:hover {
+        color: white;
+      }
+      .ic svg {
+        width: 16px;
+        height: 16px;
+      }
+      #hero {
+        padding: clamp(18px, 6vh, 74px) 1px 18px;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(24px, 5.1vw, 30px);
+        font-weight: 600;
+        letter-spacing: -0.5px;
+      }
+      #hero p {
+        margin: 6px 0 0;
+        font-size: 13px;
+        color: var(--soft);
+      }
+      #search {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        background: var(--bg);
+        padding: 4px 0 10px;
+      }
+      #field {
+        border-radius: 32px;
+        padding: 0 13px 0 17px;
+        height: clamp(46px, 10vw, 56px);
+        background: #353535;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #bfbfbf;
+        border: 1px solid transparent;
+        box-shadow: 0 3px 8px #0001;
+      }
+      #field:focus-within {
+        border-color: #636363;
+        background: #393939;
+      }
+      #q {
+        outline: 0;
+        flex: 1;
+        min-width: 0;
+        font-size: 15px;
+        color: #fafafa;
+        background: transparent;
+      }
+      #q::-webkit-search-cancel-button {
+        display: none;
+      }
+      #q::placeholder {
+        color: #ababab;
+      }
+      kbd {
+        color: #aaa;
+        font: 12px 'Segoe UI';
+        border: 1px solid #555;
+        border-radius: 5px;
+        padding: 0 6px;
+      }
+      section {
+        margin-top: 19px;
+      }
+      .top {
+        margin-bottom: 12px;
+        height: 26px;
+        position: relative;
+      }
+      h2 {
+        color: #b6b6b6;
+        font-size: 14px;
+        font-weight: 500;
+        margin: 0;
+      }
+      #tiles {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+      }
+      .tile {
+        padding: 14px 15px 12px;
+        min-height: clamp(80px, 17.5vw, 105px);
+        background: var(--tile);
+        border-radius: 17px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: stretch;
+        text-align: left;
+        gap: 12px;
+        border: 1px solid transparent;
+      }
+      .tile:hover {
+        background: #303030;
+      }
+      .tile[aria-pressed='true'] {
+        border-color: #585858;
+        background: #2c2c2c;
+      }
+      .tile .num {
+        margin-left: auto;
+        font-size: 13px;
+        color: #b8b8b8;
+        font-variant-numeric: tabular-nums;
+      }
+      .tile strong {
+        font-size: 14px;
+        font-weight: 550;
+      }
+      #convos {
+        margin-top: 28px;
+      }
+      #convos h2 span {
+        margin-left: 7px;
+        color: #989898;
+        font-size: 12px;
+      }
+      #convos .top {
+        margin-bottom: 5px;
+      }
+      #sort {
+        color: var(--soft);
+        font-size: 12px;
+        max-width: 120px;
+        outline-offset: 4px;
+      }
+      option {
+        background: var(--tile);
+      }
+      .entry {
+        display: flex;
+        align-items: flex-start;
+        gap: 4px;
+        position: relative;
+        border-bottom: 1px solid var(--line);
+        padding: 0 4px 0 0;
+      }
+      .entry:hover {
+        background: #202020;
+        border-radius: 10px;
+      }
+      .entry a {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 15px 2px 16px 7px;
+        min-width: 0;
+        flex: 1;
+        border-radius: 9px;
+      }
+      .badge {
+        width: 23px;
+        height: 23px;
+        color: #bcbcbc;
+        display: grid;
+        place-items: center;
+        flex: none;
+        margin-top: 1px;
+      }
+      .badge svg {
+        width: 20px;
+        height: 20px;
+      }
+      .name {
+        font-size: 14px;
+        line-height: 1.55;
+        font-weight: 500;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+      }
+      .flex {
+        flex: 1;
+        min-width: 0;
+      }
+      .models,
+      .meta {
+        color: var(--soft);
+        font-size: 12px;
+        line-height: 1.65;
+        margin-top: 5px;
+        overflow-wrap: anywhere;
+      }
+      .meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 2px;
+        color: var(--mute);
+      }
+      .fav {
+        margin-top: 12px;
+      }
+      .fav.chosen {
+        color: #f2c875;
+      }
+      .fav.chosen svg {
+        fill: currentColor;
+      }
+      .active {
+        color: var(--green);
+      }
+      .warn {
+        color: #f0a783;
+      }
+      mark {
+        background: #facc6a36;
+        color: #ffdb89;
+        border-radius: 3px;
+      }
+      #empty {
+        text-align: center;
+        padding: 32px 10px;
+        color: var(--soft);
+        font-size: 13px;
+      }
+      #empty strong {
+        font-weight: 550;
+        color: #ddd;
+        display: block;
+        margin: 0 0 6px;
+        font-size: 15px;
+      }
+      .pill {
+        border-radius: 20px;
+        border: 1px solid #515151;
+        padding: 5px 12px;
+        margin-top: 13px;
+      }
+      #scope {
+        font-size: 12px;
+        color: var(--soft);
+        padding: 2px 7px;
+      }
+      footer {
+        font-size: 11px;
+        color: var(--mute);
+        margin-top: 20px;
+        line-height: 1.7;
+      }
+      #info {
+        margin: 7px 0 0;
+        color: var(--soft);
+        font-size: 12px;
+      }
+      #controls {
+        font-size: 12px;
+        color: var(--soft);
+      }
+      #controls button {
+        padding: 4px 6px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 360px) {
+        main {
+          padding-inline: 13px;
+        }
+        #q {
+          font-size: 14px;
+        }
+        #field {
+          padding: 0 11px;
+          gap: 7px;
+        }
+        #hero p {
+          font-size: 12px;
+        }
+        .entry a {
+          padding-left: 2px;
+          gap: 8px;
+        }
+        .tile {
+          padding: 12px;
+        }
+        #hero {
+          padding-top: 12px;
+        }
+        kbd {
+          display: none;
+        }
+      }
+      @media (max-height: 620px) {
+        #hero {
+          padding-top: 4px;
+          padding-bottom: 10px;
+        }
+        .tile {
+          min-height: 72px;
+          padding: 11px;
+          gap: 5px;
+        }
+        section,
+        #convos {
+          margin-top: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong>外部智能体</strong>
+        <span class="end" id="net" role="status">连接中</span>
+        <button id="refresh" class="ic" title="刷新主对话" aria-label="刷新主对话"></button>
+      </header>
+      <div id="hero">
+        <h1>主对话</h1>
+        <p id="stats">查找使用过外部智能体的 Codex 对话</p>
+      </div>
+      <div id="search">
+        <div id="field">
+          <span id="glass"></span>
+          <input
+            id="q"
+            maxlength="200"
+            type="search"
+            placeholder="搜索对话、任务内容、模型或项目"
+            aria-label="搜索主对话"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button class="ic" id="erase" aria-label="清空关键词" hidden></button>
+          <kbd>/</kbd>
+        </div>
+      </div>
+      <section id="shortcuts">
+        <div class="top">
+          <h2>快速查看</h2>
+          <button class="end ic" id="help" aria-label="查看收录规则" aria-expanded="false"></button>
+        </div>
+        <div id="tiles"></div>
+        <label
+          style="display: flex; align-items: center; gap: 6px; font-size: 13px; margin-top: 12px; color: #999"
+        >
+          <input
+            style="width: 15px; height: 15px; margin: 0; padding: 0; flex: none"
+            type="checkbox"
+            id="children"
+          />
+          包含子线程
+        </label>
+        <p id="info" hidden>
+          仅收录经本机跟踪入口调用过可识别非 GPT 模型的主对话。不收录空面板或只有 GPT
+          的对话。收藏保存在当前浏览器。步骤保留 30 天，之后保留摘要和最终答复，可在对应对话内清除。
+        </p>
+      </section>
+      <section id="convos">
+        <div class="top">
+          <h2 id="headline">最近对话</h2>
+          <select id="sort" class="end" aria-label="对话排序">
+            <option value="recent">最近活动</option>
+            <option value="busiest">任务最多</option>
+            <option value="name">按名称</option>
+          </select>
+        </div>
+        <div id="controls" class="row" hidden>
+          <span id="scope"></span>
+          <button class="end" id="reset">重置筛选</button>
+        </div>
+        <div id="rows"></div>
+        <div id="empty" hidden></div>
+      </section>
+      <footer>仅显示有外部智能体记录的主对话 · 本机数据</footer>
+    </main>
+    <script src="./home.js"></script>
+  </body>
+</html>

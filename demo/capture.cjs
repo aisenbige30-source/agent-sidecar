@@ -5,6 +5,42 @@ const fs = require('node:fs')
 const path = require('node:path')
 const assert = require('node:assert/strict')
 
+async function checkKeyboardSearch(p, site) {
+  await p.setViewportSize({ width: 390, height: 844 })
+  await p.goto(site + '/conversations/')
+  await p.waitForSelector('.entry a')
+  await p.keyboard.press('/')
+  await p.keyboard.type('checkout')
+  const hit = p.locator('.entry a[href*="#task="]')
+  await hit.waitFor()
+  assert.equal(await p.locator('.entry').count(), 1)
+  const target = await hit.getAttribute('href')
+  const name = await hit.locator('.name').innerText()
+
+  // Enter opens the first hit directly. Also exercise the link in the natural Tab order.
+  for (const from of ['search', 'result']) {
+    if (from === 'result') {
+      const link = p.locator('.entry a:focus')
+      const limit = await p.locator('a, button, input, select').count()
+      for (let i = 0; i < limit && !(await link.count()); i++) await p.keyboard.press('Tab')
+      assert.ok(await link.count(), 'the matching conversation is reachable by Tab')
+    }
+    await p.keyboard.press('Enter')
+    await p.waitForSelector('#instruction')
+    assert.equal(await p.evaluate(() => history.state.id), target.split('#task=')[1])
+    await p.keyboard.press('Tab')
+    assert.ok(await p.locator('.hub:focus').count())
+    await p.keyboard.press('Enter')
+
+    await hit.waitFor()
+    assert.equal(await p.locator('#q').inputValue(), 'checkout')
+    assert.equal(await hit.getAttribute('href'), target)
+    assert.equal(await hit.locator('.name').innerText(), name)
+    assert.ok(await hit.evaluate((a) => a.getBoundingClientRect().top < innerHeight))
+    assert.ok(await p.locator('#q:focus').count(), 'return focus to the search field')
+  }
+}
+
 async function main() {
   const server = createDemo()
   let browser
@@ -70,8 +106,12 @@ async function main() {
     assert.equal(await p.locator('.entry').count(), 1)
     await p.locator('.entry a').click()
     await p.waitForSelector('.summary')
+    await p.locator('.hub').click()
+    await p.waitForSelector('.entry a')
+    assert.equal(await p.locator('#q:focus').count(), 0, 'a mouse click should not focus the search field')
+    await checkKeyboardSearch(p, site)
     assert.deepEqual(errors, [])
-    console.log('PASS demo, task detail, steer, resume, search and deep link')
+    console.log('PASS demo, task detail, steer, resume, deep link and keyboard search return')
   } finally {
     await browser?.close()
     server.close()

@@ -23,6 +23,7 @@ let group = labels[stored.group] ? stored.group : 'all',
   items = [],
   fav = new Set(),
   restore = true,
+  restoreSearchFocus = false,
   sort = stored.sort || 'recent',
   online = false
 try {
@@ -37,16 +38,18 @@ function save() {
     '',
   )
 }
-function saveBeforeLink() {
+function saveBeforeLink(keyboard) {
   save()
   try {
-    sessionStorage.setItem('cc-home-view', JSON.stringify(history.state))
+    const view = { ...history.state, focusSearch: keyboard && !!q.value }
+    sessionStorage.setItem('cc-home-view', JSON.stringify(view))
   } catch {}
 }
 if (!stored.hub && new URLSearchParams(location.search).has('return')) {
   try {
     const s = JSON.parse(sessionStorage.getItem('cc-home-view'))
     if (s?.hub) {
+      restoreSearchFocus = s.focusSearch
       Object.assign(stored, s)
       $('#children').checked = !!s.children
       q.value = s.query
@@ -173,6 +176,7 @@ function draw() {
   if (restore && online) {
     restore = false
     window.scrollTo(0, stored.y || 0)
+    if (restoreSearchFocus && document.activeElement === document.body) q.focus()
   }
 }
 function reset() {
@@ -185,7 +189,8 @@ function reset() {
   q.focus()
 }
 document.onclick = (e) => {
-  if (e.target.closest('a')) saveBeforeLink()
+  const link = e.target.closest('a')
+  if (link) saveBeforeLink(e.detail === 0 || link.matches(':focus-visible'))
   const b = e.target.closest('button')
   if (!b) return
   if (b.dataset.group) {
